@@ -7,6 +7,7 @@ import { Navbar } from './components/Navbar';
 import { PlaygroundView } from './components/PlaygroundView';
 import { ProgressionModal } from './components/ProgressionModal';
 import { ShopView } from './components/ShopView';
+import { PLAYGROUND_MODE } from './config/features';
 import { GameProvider } from './hooks/useGameStore';
 import { ActiveView } from './types/game';
 
@@ -61,12 +62,14 @@ function AppShell() {
       />
 
       <main className="flex-1">
-        {activeView === 'home' && (
+        {(activeView === 'home' || (activeView === 'playground' && PLAYGROUND_MODE === 'hidden')) && (
           <HomeView onNavigate={setActiveView} onOpenMissions={() => setMissionsOpen(true)} />
         )}
         {activeView === 'care' && <CareRoomView onNavigate={setActiveView} />}
         {activeView === 'minigames' && <MiniGamesView />}
-        {activeView === 'playground' && <PlaygroundView />}
+        {activeView === 'playground' && PLAYGROUND_MODE !== 'hidden' && (
+          <PlaygroundView onNavigate={setActiveView} />
+        )}
         {activeView === 'shop' && <ShopView onNavigate={setActiveView} />}
       </main>
 

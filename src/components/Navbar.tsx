@@ -1,4 +1,5 @@
 import { Award, Gamepad2, Heart, Home, PawPrint, ShoppingBag, Users, Volume2, VolumeX } from 'lucide-react';
+import { PLAYGROUND_MODE } from '../config/features';
 import { useGameStore } from '../hooks/useGameStore';
 import { ActiveView } from '../types/game';
 import { sfx } from '../utils/sound';
@@ -9,13 +10,17 @@ interface NavbarProps {
   onOpenMissions: () => void;
 }
 
-const NAV_ITEMS: { id: ActiveView; label: string; icon: typeof Home }[] = [
+const ALL_NAV_ITEMS: { id: ActiveView; label: string; icon: typeof Home }[] = [
   { id: 'home', label: 'Home', icon: Home },
   { id: 'care', label: 'Rawat Pet', icon: Heart },
   { id: 'minigames', label: 'Mini Game', icon: Gamepad2 },
   { id: 'playground', label: 'Playground', icon: Users },
   { id: 'shop', label: 'Toko', icon: ShoppingBag },
 ];
+
+const NAV_ITEMS = ALL_NAV_ITEMS.filter(
+  item => item.id !== 'playground' || PLAYGROUND_MODE !== 'hidden',
+);
 
 export function Navbar({ activeView, onNavigate, onOpenMissions }: NavbarProps) {
   const { state, toggleMute, claimableCount } = useGameStore();
@@ -113,7 +118,9 @@ export function Navbar({ activeView, onNavigate, onOpenMissions }: NavbarProps) 
       {/* Mobile Bottom Navigation (compact <= 56px) */}
       <nav
         aria-label="Navigasi seluler"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t-2 border-[#171713] bg-[#fffaf0] grid grid-cols-5 h-[calc(3.5rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)]"
+        className={`md:hidden fixed bottom-0 left-0 right-0 z-40 border-t-2 border-[#171713] bg-[#fffaf0] grid ${
+          NAV_ITEMS.length === 4 ? 'grid-cols-4' : 'grid-cols-5'
+        } h-[calc(3.5rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)]`}
       >
         {NAV_ITEMS.map(item => {
           const Icon = item.icon;

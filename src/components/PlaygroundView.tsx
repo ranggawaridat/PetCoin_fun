@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LogOut, Send, Sparkles, Users, Wifi, WifiOff } from 'lucide-react';
+import { Gamepad2, Heart, LogOut, Send, Sparkles, Users, Wifi, WifiOff } from 'lucide-react';
+import { PLAYGROUND_MODE } from '../config/features';
 import { PET_BY_ID, PET_CATALOG, pngUrl } from '../data/catalog';
 import { useGameStore } from '../hooks/useGameStore';
-import { PetEquipped, PetId } from '../types/game';
+import { ActiveView, PetEquipped, PetId } from '../types/game';
 import { sfx } from '../utils/sound';
 import { PetAvatar } from './PetAvatar';
+
+interface PlaygroundViewProps {
+  onNavigate?: (view: ActiveView) => void;
+}
 
 interface RemotePlayer {
   id: string;
@@ -44,7 +49,7 @@ function getWsUrl(): string {
   return `${proto}//${window.location.host}/ws`;
 }
 
-export function PlaygroundView() {
+export function PlaygroundView({ onNavigate }: PlaygroundViewProps) {
   const { state, activePet, setActivePet, showToast, spawnJuice } = useGameStore();
 
   const [nickname, setNickname] = useState<string>(() => {
@@ -78,9 +83,9 @@ export function PlaygroundView() {
   const lastMoveSentRef = useRef(0);
   const joinedNameRef = useRef('');
 
-  // Check initial online count before joining
+  // Check initial online count before joining (only when live WebSocket server is configured)
   useEffect(() => {
-    if (joined) return;
+    if (joined || PLAYGROUND_MODE !== 'live') return;
     fetch('/api/playground/status')
       .then(r => (r.ok ? r.json() : null))
       .then(data => {
@@ -396,6 +401,76 @@ export function PlaygroundView() {
   const handleHop = () => {
     sendWs('hop', {});
   };
+
+  // --- STATIC HOSTING INFO SCREEN (NO ACTIVE WEBSOCKET SERVER) ---
+  if (PLAYGROUND_MODE !== 'live') {
+    const activeDef = PET_BY_ID[state.activePetId];
+    return (
+      <div className="max-w-[920px] mx-auto px-4 sm:px-6 py-8 sm:py-12 pb-24 md:pb-12">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+          <div className="md:col-span-7 neo-card p-6 sm:p-8 bg-[#fffaf0] flex flex-col justify-between space-y-6">
+            <div className="space-y-3">
+              <div className="text-xs font-bold text-[#171713]/70">
+                PetCoin Playground · Mode Statis
+              </div>
+              <h1 className="flex items-center gap-2 font-display text-3xl sm:text-4xl font-extrabold">
+                <Users className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" aria-hidden="true" />
+                Playground Sedang Istirahat
+              </h1>
+              <p className="text-sm text-[#171713]/85 leading-relaxed">
+                Fitur <strong>Playground Multiplayer</strong> membutuhkan server WebSocket aktif dan saat ini sedang dinonaktifkan sementara karena PetCoin berjalan dalam mode statis.
+              </p>
+              <p className="text-sm text-[#171713]/80 leading-relaxed">
+                Semua fitur utama lainnya—merawat pet di 4 ruangan, 3 mini game penghasil Coin, misi harian, dan toko adopsi—tetap berjalan normal dan tersimpan otomatis di browsermu!
+              </p>
+            </div>
+
+            {onNavigate && (
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sfx.playPop();
+                    onNavigate('care');
+                  }}
+                  className="neo-btn bg-[#ffd86b] px-4 py-2.5 text-sm font-extrabold flex items-center gap-2 whitespace-nowrap"
+                >
+                  <Heart className="w-4 h-4" />
+                  <span>Rawat {activeDef.name}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sfx.playPop();
+                    onNavigate('minigames');
+                  }}
+                  className="neo-btn bg-[#7bd3ea] px-4 py-2.5 text-sm font-extrabold flex items-center gap-2 whitespace-nowrap"
+                >
+                  <Gamepad2 className="w-4 h-4" />
+                  <span>Main Mini Game</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div
+            className="md:col-span-5 neo-card p-6 flex flex-col items-center justify-center text-center room-grid-bg space-y-4"
+            style={{ backgroundColor: activeDef.cardBg }}
+          >
+            <PetAvatar
+              petId={state.activePetId}
+              mood="normal"
+              equipped={activePet.equipped}
+              className="w-44 h-44"
+            />
+            <p className="text-xs font-bold bg-[#fffaf0] border-2 border-[#171713] px-3 py-2 shadow-[2px_2px_0_#171713]">
+              {activeDef.name} siap kamu rawat di Ruang Rawat &amp; Arcade!
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // --- NAME ENTRY SCREEN BEFORE ENTERING PLAYGROUND ---
   if (!joined) {

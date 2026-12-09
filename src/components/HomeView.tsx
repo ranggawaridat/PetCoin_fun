@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, CheckCircle2, Circle, Gamepad2, Heart, ShoppingBag, Sparkles } from 'lucide-react';
+import { PLAYGROUND_MODE } from '../config/features';
 import { DAILY_STREAK_REWARDS, PET_CATALOG, pngUrl, xpNeededForLevel } from '../data/catalog';
 import { getPetCondition, useGameStore } from '../hooks/useGameStore';
 import { ActiveView, PetId } from '../types/game';
@@ -91,16 +92,18 @@ export function HomeView({ onNavigate, onOpenMissions }: HomeViewProps) {
                 <span>Main Mini Game</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  sfx.playPop();
-                  onNavigate('playground');
-                }}
-                className="neo-btn bg-[#ff8fb3] px-5 py-3 text-sm sm:text-base font-extrabold flex items-center gap-2 whitespace-nowrap"
-              >
-                <span>Playground Online</span>
-              </button>
+              {PLAYGROUND_MODE !== 'hidden' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sfx.playPop();
+                    onNavigate('playground');
+                  }}
+                  className="neo-btn bg-[#ff8fb3] px-5 py-3 text-sm sm:text-base font-extrabold flex items-center gap-2 whitespace-nowrap"
+                >
+                  <span>{PLAYGROUND_MODE === 'live' ? 'Playground Online' : 'Playground'}</span>
+                </button>
+              )}
             </div>
           </div>
 

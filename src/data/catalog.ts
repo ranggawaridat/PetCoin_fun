@@ -1,6 +1,6 @@
 import { AchievementDef, FoodItem, PetCatalogItem, PetId, PlayToolItem } from '../types/game';
 
-export const PNG_BASE = '/assets/png/';
+export const PNG_BASE = `${import.meta.env.BASE_URL}assets/png/`;
 
 export function pngUrl(filename: string): string {
   return PNG_BASE + encodeURIComponent(filename);
